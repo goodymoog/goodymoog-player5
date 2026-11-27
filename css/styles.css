@@ -35,13 +35,6 @@ body{
 .battery::after { content:''; width:2px; height:4px; background:#BFBFBF; position:absolute; top:3px; right:-3px; border-radius:1px; }
 .battery-level { width:80%; height:100%; background:#A9A9A9; }
 
-/* Internet dropdown */
-.net { position:relative; }
-.net button { border:0; background:transparent; padding:0; cursor:pointer; display:flex; align-items:center; }
-.net-menu { position:absolute; top:18px; right:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 6px 18px rgba(0,0,0,.15); display:none; overflow:hidden; z-index:10; }
-.net-menu button { display:block; padding:6px 10px; width:150px; text-align:left; background:#fff; border:0; font-size:12px; cursor:pointer; }
-.net-menu button:hover { background:#f0f4fc; }
-
 .screen-content { flex:1; position:relative; overflow:hidden; }
 .screen-view { position:absolute; inset:0; display:none; }
 .screen-view.active { display:block; }
@@ -131,13 +124,6 @@ body{
 .album-card img.album-img { width:100%; height:100%; object-fit:cover; display:block; }
 .album-caption { text-align:center; font-size:12px; margin-top:6px; opacity:.85; max-width:calc(var(--cover-size) + 20px); }
 
-/* Contact form */
-.form { padding:10px; display:flex; flex-direction:column; gap:6px; }
-.form input, .form textarea { width:100%; padding:8px; border:1px solid #c9d2e3; border-radius:8px; background:#fff; font-size:12px; }
-.form textarea { resize:vertical; min-height:60px; }
-.form button { align-self:flex-end; border:0; background:#0f62fe; color:#fff; padding:8px 10px; border-radius:8px; cursor:pointer; font-size:12px; }
-.form button:hover { filter:brightness(1.1); }
-
 .secret-splash { display:flex; align-items:center; justify-content:center; height:100%; flex-direction:column; gap:8px; }
 .secret-content { display:none; height:100%; align-items:center; justify-content:center; }
 
@@ -192,3 +178,35 @@ body{
 .clickwheel.press-play { --press-shadow: inset 0 -6px 10px rgba(0,0,0,0.05); }
 .clickwheel.press-rw   { --press-shadow: inset 6px 0 10px rgba(0,0,0,0.05); }
 .clickwheel.press-fw   { --press-shadow: inset -6px 0 10px rgba(0,0,0,0.05); }
+/* New menus: keep the original casing, screen and click wheel. */
+.screen-view { overflow-y:auto; overscroll-behavior:contain; }
+.menu-item { cursor:pointer; }
+.menu-item > button { flex:1; min-width:0; text-align:left; border:0; padding:0; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+.menu-item a:focus-visible, .menu-item button:focus-visible { outline:2px solid #333; outline-offset:-2px; }
+.demo-view.active { display:flex; flex-direction:column; }
+.demo-view .menu-list { min-height:0; }
+.demo-controls { padding:4px 10px 5px; border-top:1px solid #ccc; background:#e8edf5; }
+.demo-line { display:flex; align-items:center; gap:7px; font-size:11px; }
+#track-now { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.game-controls button { border:1px solid #aaa; border-radius:3px; background:linear-gradient(#fff,#ddd); color:#222; padding:2px 7px; font-size:11px; cursor:pointer; }
+#demo-seek { display:block; width:100%; height:13px; margin-top:2px; accent-color:#007aff; }
+.game-view.active { display:flex; flex-direction:column; padding:4px 9px; gap:3px; overflow:hidden; }
+.game-info { font-size:11px; display:flex; justify-content:space-between; }
+.game-view canvas { display:block; width:100%; min-height:0; flex:1; object-fit:contain; background:#dce5ec; touch-action:none; }
+.game-controls { display:flex; justify-content:center; gap:6px; }
+.game-controls button { flex:0 1 33.333%; }
+/* Correct the old overlapping hit regions without altering the wheel's appearance. */
+.wheel-hit { inset:auto; }
+.hit-menu { left:18%; top:0; width:64%; height:28%; }
+.hit-play { left:30%; bottom:0; width:40%; height:26%; }
+.hit-rw { left:0; top:24%; width:36%; height:52%; }
+.hit-fw { right:0; top:24%; width:36%; height:52%; }
+.title-bar { z-index:3; }
+
+#snake:focus { outline:none; }
+.snake-help { text-align:center; font-size:11px; color:#333; padding:2px 0; }
+
+.settings-note { padding:12px; font-size:12px; line-height:1.45; }
+.settings-note h3 { font-size:13px; margin:0 0 8px; }
+.settings-note p + p { margin-top:6px; }
+#demo-seek { cursor:pointer; touch-action:none; }

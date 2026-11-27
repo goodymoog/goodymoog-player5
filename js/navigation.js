@@ -16,7 +16,7 @@ export function createNavigation() {
     currentEl?.classList.remove('active');
     nextEl.classList.add('active');
     document.getElementById('title').textContent =
-      nextEl.getAttribute('data-title') || 'Goodymoog Player';
+      nextEl.getAttribute('data-title') || 'Goodymoog Player XII';
 
     currentViewId = targetId;
     document.dispatchEvent(new CustomEvent('viewchange', { detail: { id: currentViewId } }));

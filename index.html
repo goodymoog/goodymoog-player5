@@ -3,55 +3,65 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=320, initial-scale=1.0" />
-  <title>Goodymoog Player</title>
+  <title>Goodymoog Player XII</title>
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
   <div class="ipod">
     <div class="screen">
       <div class="title-bar">
-        <span id="title">Goodymoog Player</span>
+        <span id="title">Goodymoog Player XII</span>
         <div style="display:flex; align-items:center; gap:6px;">
-          <div class="net">
-            <button id="net-toggle" title="Networks" aria-haspopup="true" aria-expanded="false">
-              <img src="https://cdn-icons-png.flaticon.com/512/1011/1011322.png" alt="Internet" id="internet-icon" width="14" height="14" />
-            </button>
-            <div id="net-menu" class="net-menu" role="menu" aria-label="Network">
-              <button role="menuitem" data-net="music">music</button>
-              <button role="menuitem" data-net="send message">send message</button>
-            </div>
-          </div>
-          <div class="battery"><div class="battery-level"></div></div>
+          <div class="battery" aria-hidden="true"><div class="battery-level"></div></div>
         </div>
       </div>
 
       <div class="screen-content">
         <!-- MAIN MENU -->
-        <div id="main-menu" class="screen-view active" data-title="Goodymoog Player">
+        <div id="main-menu" class="screen-view active" data-title="Goodymoog Player XII">
           <ul class="menu-list" id="menu-list">
-            <li class="menu-item selected"><a href="https://www.youtube.com/@goodymoog/featured" target="_blank">Youtube</a><span class="chevron">›</span></li>
-            <li class="menu-item"><a href="https://music.apple.com/us/artist/th%C3%A9o/1726085364" target="_blank">Apple Music</a><span class="chevron">›</span></li>
-            <li class="menu-item"><a href="https://open.spotify.com/artist/0uplUm0m3nTzTrfj6aLRoS" target="_blank">Spotify</a><span class="chevron">›</span></li>
-            <li class="menu-item"><a href="https://soundcloud.com/goodymoog" target="_blank">SoundCloud</a><span class="chevron">›</span></li>
-            <li class="menu-item"><a href="https://goodymoog.bandcamp.com/" target="_blank">Bandcamp</a><span class="chevron">›</span></li>
-            <li class="menu-item"><a href="https://music.amazon.com/artists/B001HWRJEK/th%C3%A9o" target="_blank">Amazon Music</a><span class="chevron">›</span></li>
-            <li class="menu-item"><a href="https://tidal.com/album/445368277" target="_blank">Tidal</a><span class="chevron">›</span></li>
-            <li class="menu-item"><a href="https://www.pandora.com/artist/theo/ARj34tfvrbglZjZ" target="_blank">Pandora</a><span class="chevron">›</span></li>
-            <li class="menu-item"><a href="https://music.youtube.com/channel/UCPk-e1WfItmBjDBJ5e6xHeg" target="_blank">Youtube Music</a><span class="chevron">›</span></li>
+            <li class="menu-item selected"><button data-view="listen">Streaming Links</button><span class="chevron">›</span></li>
+            <li class="menu-item"><button data-view="now-playing-1">Demos</button><span class="chevron">›</span></li>
+            <li class="menu-item"><button data-view="extras">Extras</button><span class="chevron">›</span></li>
+            <li class="menu-item"><button data-view="settings">Settings</button><span class="chevron">›</span></li>
           </ul>
         </div>
-
-        <!-- NOW PLAYING (MP3 MUSIC PAGE) -->
-        <div id="now-playing-1" class="screen-view" data-title="Music">
-          <ul class="menu-list" id="track-list">
-            <!-- JS will inject tracks here -->
+        <div id="listen" class="screen-view" data-title="Streaming Links">
+          <ul class="menu-list">
+            <li class="menu-item"><a href="https://www.youtube.com/@goodymoog/featured" target="_blank" rel="noopener noreferrer">Youtube</a><span class="chevron">›</span></li>
+            <li class="menu-item"><a href="https://music.apple.com/us/artist/th%C3%A9o/1726085364" target="_blank" rel="noopener noreferrer">Apple Music</a><span class="chevron">›</span></li>
+            <li class="menu-item"><a href="https://open.spotify.com/artist/0uplUm0m3nTzTrfj6aLRoS" target="_blank" rel="noopener noreferrer">Spotify</a><span class="chevron">›</span></li>
+            <li class="menu-item"><a href="https://soundcloud.com/goodymoog" target="_blank" rel="noopener noreferrer">SoundCloud</a><span class="chevron">›</span></li>
+            <li class="menu-item"><a href="https://goodymoog.bandcamp.com/" target="_blank" rel="noopener noreferrer">Bandcamp</a><span class="chevron">›</span></li>
+            <li class="menu-item"><a href="https://music.amazon.com/artists/B001HWRJEK/th%C3%A9o" target="_blank" rel="noopener noreferrer">Amazon Music</a><span class="chevron">›</span></li>
+            <li class="menu-item"><a href="https://tidal.com/album/445368277" target="_blank" rel="noopener noreferrer">Tidal</a><span class="chevron">›</span></li>
+            <li class="menu-item"><a href="https://www.pandora.com/artist/theo/ARj34tfvrbglZjZ" target="_blank" rel="noopener noreferrer">Pandora</a><span class="chevron">›</span></li>
+            <li class="menu-item"><a href="https://music.youtube.com/channel/UCPk-e1WfItmBjDBJ5e6xHeg" target="_blank" rel="noopener noreferrer">Youtube Music</a><span class="chevron">›</span></li>
           </ul>
+        </div>
+        <div id="now-playing-1" class="screen-view demo-view" data-title="Demos">
+          <ul class="menu-list" id="track-list"></ul>
+          <div class="demo-controls">
+            <div class="demo-line"><span id="track-now" aria-live="polite">Select a demo</span></div>
+            <input id="demo-seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Playback position" disabled>
+          </div>
+          <audio id="audio" preload="metadata"></audio>
+        </div>
+        <div id="extras" class="screen-view" data-title="Extras">
+          <ul class="menu-list">
+            <li class="menu-item"><a href="https://www.goodymoog.com/balladur/index.html" target="_blank" rel="noopener noreferrer">Cicadas in Balladur</a><span class="chevron">›</span></li>
+            <li class="menu-item"><button data-view="snake">Snake</button><span class="chevron">›</span></li>
+            <li class="menu-item"><button data-view="breakout">Brick Breaker</button><span class="chevron">›</span></li>
+          </ul>
+        </div>
+        <div id="snake" class="screen-view game-view" data-title="Snake"></div>
+        <div id="breakout" class="screen-view game-view" data-title="Brick Breaker"></div>
 
-          <div style="padding:10px 12px;">
-            <div id="track-now" style="font-size:12px; opacity:.7; margin-bottom:6px;">
-              Select a song
-            </div>
-            <audio id="audio" preload="metadata"></audio>
+        <div id="settings" class="screen-view" data-title="Settings">
+          <div class="settings-note">
+            <h3>Goodymoog Player XII</h3>
+            <p>Designed by Goodymoog</p>
+            <p>New York, 2026</p>
           </div>
         </div>
 
@@ -77,18 +87,6 @@
               <div id="album-2-caption" class="album-caption">New Mexico II</div>
             </div>
           </div>
-        </div>
-
-        <!-- CONTACT (Web3Forms) -->
-        <div id="internet-form" class="screen-view" data-title="Send a Message">
-          <form class="form" id="contact-form" action="https://api.web3forms.com/submit" method="POST">
-            <input type="hidden" name="access_key" value="0d0d931c-536f-41ca-9c35-e69af9480e72" />
-            <input type="text" name="name" placeholder="Your Name" required />
-            <input type="email" name="email" placeholder="Your Email" required />
-            <textarea name="message" rows="3" placeholder="Your Message" required></textarea>
-            <button type="submit">Send</button>
-            <div style="font-size:11px;opacity:.6;">Powered by Web3Forms</div>
-          </form>
         </div>
 
         <!-- ABOUT -->
@@ -128,7 +126,7 @@
       <div class="center-btn" aria-label="Select"></div>
     </div>
 
-    <div class="engraving">goodymoog player xi</div>
+    <div class="engraving">goodymoog player xii</div>
   </div>
 
   <script type="module" src="./js/main.js"></script>

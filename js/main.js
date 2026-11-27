@@ -1,280 +1,119 @@
-// main.js
-import { createNavigation } from './navigation.js';
-import { createSecretController } from './secret.js';
-import { initAlbums } from './albums.js';
-import { initForm } from './form.js';
-import { TRACKS } from "./tracks.js";
+import { TRACKS } from './tracks.js';
+import { createGames } from './games.js';
 
-const nav = createNavigation();
-const secret = createSecretController(() => nav.setActiveView('secret'));
-
-// ===== MAIN MENU selection (scope to #menu-list only) =====
-const menuItems = () => Array.from(document.querySelectorAll('#menu-list .menu-item'));
-let selectedIndex = 0;
-
-function updateMenuSelection() {
-  const items = menuItems();
-
-  items.forEach((item, i) => {
-    item.classList.toggle("selected", i === selectedIndex);
-  });
-
-  const selectedItem = items[selectedIndex];
-
-  if (selectedItem) {
-    selectedItem.scrollIntoView({
-      block: "nearest",   // only scroll when needed
-      behavior: "auto"    // no animation (feels more iPod)
-    });
-  }
-}
-
-function openSelectedMenuLink() {
-  const items = menuItems();
-  const link = items[selectedIndex]?.querySelector('a');
-  if (link) window.open(link.href, '_blank');
-}
-
-// Prevent global keyboard shortcuts while typing in form fields
-function isEditableTarget(t) {
-  return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
-}
-
-// Keyboard navigation for MAIN MENU only
-document.addEventListener('keydown', (e) => {
-  if (isEditableTarget(e.target)) return;
-
-  if (nav.currentViewId !== 'main-menu') return;
-
+const byId = id => document.getElementById(id);
+const audio = byId('audio');
+const selections = new Map();
+let view = 'main-menu';
+let playing = -1;
+const parent = { snake:'extras', breakout:'extras' };
+const games = createGames();
+const menuItems = () => [...byId(view).querySelectorAll('.menu-item')];
+const selected = () => selections.get(view) ?? 0;
+function choose(index, scroll = true) {
   const items = menuItems();
   if (!items.length) return;
-
-  if (e.key === 'ArrowDown') {
-    selectedIndex = (selectedIndex + 1) % items.length;
-    updateMenuSelection();
-  } else if (e.key === 'ArrowUp') {
-    selectedIndex = (selectedIndex - 1 + items.length) % items.length;
-    updateMenuSelection();
-  } else if (e.key === 'Enter') {
-    openSelectedMenuLink();
-  }
-});
-
-// ===== Buttons =====
-const btnMenu = document.querySelector('.btn-label.menu');
-const btnRW = document.querySelector('.btn-label.rw');
-const btnFW = document.querySelector('.btn-label.fw');
-const btnPlay = document.querySelector('.btn-label.play');
-const btnCenter = document.querySelector('.center-btn');
-
-const hitMenu = document.querySelector('.hit-menu');
-const hitRW = document.querySelector('.hit-rw');
-const hitFW = document.querySelector('.hit-fw');
-const hitPlay = document.querySelector('.hit-play');
-
-const wheel = document.querySelector('.clickwheel');
-
-function applyPress(cls) {
-  if (!wheel) return;
-
-  wheel.classList.remove('press-menu','press-play','press-rw','press-fw');
-  wheel.classList.add(cls);
-
-  clearTimeout(applyPress._t);
-  applyPress._t = setTimeout(() => {
-    wheel.classList.remove(cls);
-  }, 120);
+  index = (index + items.length) % items.length;
+  selections.set(view,index);
+  items.forEach((item,i) => item.classList.toggle('selected', i === index));
+  if (scroll) items[index].scrollIntoView({block:'nearest', inline:'nearest'});
 }
-
-// Trigger from hitboxes (mobile)
-function bindPress(el, cls) {
-  if (!el) return;
-  el.addEventListener('pointerdown', () => applyPress(cls));
-  el.addEventListener('click', () => applyPress(cls)); // fallback for browsers that delay pointer events
+function show(id) {
+  if (!byId(id) || view === id) return;
+  games.leave();
+  byId(view).classList.remove('active');
+  view = id;
+  byId(view).classList.add('active');
+  byId('title').textContent = byId(view).dataset.title;
+  choose(selected(), false);
+  games.enter(view);
 }
-
-bindPress(hitMenu, 'press-menu');
-bindPress(hitPlay, 'press-play');
-bindPress(hitRW, 'press-rw');
-bindPress(hitFW, 'press-fw');
-
-bindPress(btnMenu, 'press-menu');
-bindPress(btnPlay, 'press-play');
-bindPress(btnRW, 'press-rw');
-bindPress(btnFW, 'press-fw');
-
-btnMenu.addEventListener('click', () => {
-  secret.registerButton('menu');
-  nav.resetToMenu();
-  updateMenuSelection();
-});
-
-// ===== MP3 Music Page (now-playing-1) iPod list logic =====
-const trackList = document.getElementById("track-list");
-const audioEl = document.getElementById("audio");
-const trackNow = document.getElementById("track-now");
-
-let trackIndex = 0;
-
-function renderTrackList() {
-  if (!trackList) return;
-
-  trackList.innerHTML = TRACKS.map((t, i) => {
-    const selected = i === trackIndex ? "selected" : "";
-    return `
-      <li class="menu-item ${selected}" data-i="${i}">
-        <span>${t.title}</span>
-        <span class="chevron">›</span>
-      </li>
-    `;
-  }).join("");
+function back() { show(parent[view] || 'main-menu'); }
+function activate() { menuItems()[selected()]?.querySelector('a,button')?.click(); }
+function move(delta) {
+  if (games.active) { games.move(delta); return; }
+  choose(selected() + delta);
 }
-
-function setTrackIndex(next) {
-  if (!TRACKS.length) return;
-  trackIndex = (next + TRACKS.length) % TRACKS.length;
-  renderTrackList();
+function playTrack(i) {
+  if (!TRACKS[i]) return;
+  if (playing !== i) { playing = i; audio.src = TRACKS[i].file; }
+  byId('track-now').textContent = TRACKS[i].title;
+  audio.play().catch(() => { byId('track-now').textContent = 'Unable to play demo'; });
 }
-
-function playTrack(i, autoplay = true) {
-  const t = TRACKS[i];
-  if (!t || !audioEl) return;
-
-  audioEl.src = t.file;
-  audioEl.load();
-
-  if (trackNow) trackNow.textContent = t.title;
-
-  if (autoplay) {
-    audioEl.play().catch(() => {
-      // autoplay might be blocked until user interaction (normal)
-    });
-  }
-}
-
 function toggleAudio() {
-  if (!audioEl) return;
-  if (audioEl.paused) audioEl.play().catch(() => {});
-  else audioEl.pause();
+  if (games.active) { if(view!=='snake')games.toggle(); return; }
+  if (playing < 0) { show('now-playing-1'); playTrack(selected()); }
+  else if (audio.paused) playTrack(playing);
+  else audio.pause();
 }
-
-// click on a track (mouse)
-if (trackList) {
-  trackList.addEventListener("click", (e) => {
-    const li = e.target.closest("li[data-i]");
-    if (!li) return;
-    const i = Number(li.getAttribute("data-i"));
-    setTrackIndex(i);
-    playTrack(i, true);
-  });
+const tracks = byId('track-list');
+TRACKS.forEach((track,i) => {
+  const li = document.createElement('li'); li.className = 'menu-item';
+  const button = document.createElement('button'); button.type = 'button'; button.dataset.track = i;
+  button.textContent = track.title;
+  const arrow = document.createElement('span'); arrow.className = 'chevron'; arrow.textContent = '›';
+  li.append(button,arrow); tracks.append(li);
+});
+// Every row works with mouse, touch, or keyboard; anchors retain native link behavior.
+document.querySelector('.screen-content').addEventListener('click',e => {
+  const row = e.target.closest('.menu-item');
+  if (!row || !byId(view).contains(row)) return;
+  choose(menuItems().indexOf(row),false);
+  const control = row.querySelector('a,button');
+  if (!e.target.closest('a,button')) { control?.click(); return; }
+  if (control?.dataset.view) show(control.dataset.view);
+  else if (control?.dataset.track !== undefined) playTrack(Number(control.dataset.track));
+});
+const seek = byId('demo-seek');
+let scrubbing = false;
+function progress() {
+  const valid = Number.isFinite(audio.duration) && audio.duration > 0;
+  seek.disabled = !valid;
+  if (!scrubbing) seek.value = valid ? 100 * audio.currentTime / audio.duration : 0;
 }
-
-// initial render
-renderTrackList();
-
-/**
- * ✅ FIX: Play/Pause ALWAYS goes to music (now-playing-1), not menu.
- * Then toggles audio.
- */
-btnPlay.addEventListener('click', () => {
-  secret.registerButton('play');
-
-  // Always show the music page when Play/Pause is pressed
-  if (nav.currentViewId !== 'now-playing-1') {
-    nav.setActiveView('now-playing-1');
-  }
-
-  // Then toggle audio
-  toggleAudio();
+for (const event of ['timeupdate','loadedmetadata','durationchange','emptied','seeked']) audio.addEventListener(event,progress);
+function scrub() {
+  if (seek.disabled || !Number.isFinite(audio.duration)) return;
+  audio.currentTime = audio.duration * Number(seek.value) / 100;
+}
+seek.addEventListener('pointerdown', () => { scrubbing = true; });
+seek.addEventListener('input', scrub);
+seek.addEventListener('change', () => { scrub(); scrubbing = false; });
+window.addEventListener('pointerup', () => { if (scrubbing) { scrub(); scrubbing = false; } });
+window.addEventListener('pointercancel', () => { scrubbing = false; progress(); });
+audio.addEventListener('ended',() => {
+  if (playing + 1 < TRACKS.length) { const next = playing+1; if (view === 'now-playing-1') choose(next); playTrack(next); }
 });
-
-btnFW.addEventListener('click', () => {
-  secret.registerButton('fw');
-
-  // Main menu: cycle DOWN through links
-  if (nav.currentViewId === 'main-menu') {
-    const items = menuItems();
-    if (!items.length) return;
-    selectedIndex = (selectedIndex + 1) % items.length;
-    updateMenuSelection();
-    return;
+const wheel = document.querySelector('.clickwheel');
+let pressTimer;
+function press(name) {
+  wheel.classList.remove('press-menu','press-play','press-rw','press-fw');
+  wheel.classList.add('press-'+name);
+  clearTimeout(pressTimer); pressTimer=setTimeout(()=>wheel.classList.remove('press-'+name),120);
+}
+for (const [name,action] of Object.entries({menu:back,rw:()=>move(-1),fw:()=>move(1),play:toggleAudio})) {
+  for (const el of document.querySelectorAll(`.btn-label.${name}, .hit-${name}`)) {
+    el.addEventListener('pointerdown',()=>press(name));
+    el.addEventListener('click',()=>{press(name);action();});
   }
-
-  // MP3 music page: cycle DOWN through tracks
-  if (nav.currentViewId === 'now-playing-1') {
-    setTrackIndex(trackIndex + 1);
-    return;
+}
+document.querySelector('.center-btn').addEventListener('click',()=>view==='snake' ? undefined : games.active ? games.toggle() : activate());
+wheel.addEventListener('wheel',e=>{if(!games.active){e.preventDefault();move(e.deltaY > 0 ? 1:-1);}}, {passive:false});
+document.addEventListener('keydown',e=>{
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select,[contenteditable=true]')) return;
+  if (view === 'snake' && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) { e.preventDefault(); if(!e.repeat)games.key(e.key); return; }
+  if (view === 'snake' && ['Enter',' ','p'].includes(e.key)) {
+    if (['Enter',' '].includes(e.key) && e.target.closest('#snake [data-action=toggle]')) return;
+    e.preventDefault(); return;
   }
-
-  nav.next();
+  if (['Enter',' '].includes(e.key) && e.target.closest('a,button')) return;
+  let action;
+  if (games.active && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) action=()=>games.key(e.key);
+  else if (['ArrowDown','ArrowRight'].includes(e.key)) action=()=>move(1);
+  else if (['ArrowUp','ArrowLeft'].includes(e.key)) action=()=>move(-1);
+  else if (e.key === 'Enter') action=()=>view==='snake' ? undefined : games.active ? games.toggle() : activate();
+  else if (['Escape','m','Backspace'].includes(e.key)) action=back;
+  else if ([' ','p'].includes(e.key)) action=toggleAudio;
+  if(action){e.preventDefault();action();}
 });
-
-btnRW.addEventListener('click', () => {
-  secret.registerButton('rw');
-
-  // Main menu: cycle UP through links
-  if (nav.currentViewId === 'main-menu') {
-    const items = menuItems();
-    if (!items.length) return;
-    selectedIndex = (selectedIndex - 1 + items.length) % items.length;
-    updateMenuSelection();
-    return;
-  }
-
-  // MP3 music page: cycle UP through tracks
-  if (nav.currentViewId === 'now-playing-1') {
-    setTrackIndex(trackIndex - 1);
-    return;
-  }
-
-  nav.prev();
-});
-
-btnCenter.addEventListener('click', () => {
-  secret.registerButton('center');
-
-  // Main menu: open selected streaming link
-  if (nav.currentViewId === 'main-menu') {
-    openSelectedMenuLink();
-    return;
-  }
-
-  // MP3 music page: play selected track
-  if (nav.currentViewId === 'now-playing-1') {
-    playTrack(trackIndex, true);
-    return;
-  }
-});
-
-// Hit areas (add preventDefault so taps feel consistent on mobile)
-hitMenu?.addEventListener('click', (e) => { e.preventDefault(); btnMenu.click(); });
-hitRW?.addEventListener('click', (e) => { e.preventDefault(); btnRW.click(); });
-hitFW?.addEventListener('click', (e) => { e.preventDefault(); btnFW.click(); });
-hitPlay?.addEventListener('click', (e) => { e.preventDefault(); btnPlay.click(); });
-
-// Keyboard shortcuts
-document.addEventListener('keydown', (e) => {
-  const key = e.key.toLowerCase();
-  if (isEditableTarget(e.target)) return;
-
-  if (key === 'm') {
-    e.preventDefault();
-    btnMenu.click();
-  } else if (e.key === 'ArrowLeft') {
-    e.preventDefault();
-    btnRW.click();
-  } else if (e.key === 'ArrowRight') {
-    e.preventDefault();
-    btnFW.click();
-  } else if (key === 'p' || e.code === 'Space') {
-    e.preventDefault();
-    btnPlay.click();
-  }
-});
-
-// Init feature modules
-initAlbums();
-initForm(nav);
-
-// Ensure main menu selection state is correct on load
-updateMenuSelection();
+choose(0,false);
